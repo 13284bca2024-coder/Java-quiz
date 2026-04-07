@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>JavaTest - Unit 1 to 5</title>
+
+<style>
+body {
+  font-family: Arial;
+  background:#f2f2f2;
+  text-align:center;
+}
+
+.container {
+  background:white;
+  padding:20px;
+  margin:20px auto;
+  width:70%;
+  border-radius:10px;
+}
+
+#loginPage, #resultPage {
+  text-align:center;
+}
+
+#quizPage {
+  text-align:left;
+}
+
+.question {
+  background:#f9f9f9;
+  padding:10px;
+  border-radius:5px;
+  margin:15px 0;
+}
+
+.question p {
+  font-weight:bold;
+}
+
+.question label {
+  display:block;
+  margin:6px 0;
+}
+
+.question input[type="radio"] {
+  margin-right:8px;
+}
+
+.unit {
+  color:white;
+  background:blue;
+  padding:8px;
+  border-radius:5px;
+  text-align:center;
+}
+
+button {
+  padding:10px 20px;
+  background:blue;
+  color:white;
+  border:none;
+  border-radius:5px;
+}
+</style>
+
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="loginPage">
+<h2>Login</h2>
+
+<input type="text" id="name" placeholder="Enter Name"><br><br>
+<input type="text" id="reg" placeholder="Register Number"><br><br>
+
+<button onclick="startQuiz()">Start Test</button>
+</div>
+
+<!-- QUIZ -->
+<div class="container" id="quizPage" style="display:none;">
+<h2 style="text-align:center;">UNIT 1 to 5 TEST</h2>
+
+<div id="questionsArea"></div>
+
+<br>
+<button onclick="submitQuiz()">Submit</button>
+</div>
+
+<!-- RESULT -->
+<div class="container" id="resultPage" style="display:none;">
+<h2>Result</h2>
+<p id="userInfo"></p>
+<h3 id="score"></h3>
+</div>
+
+<script>
+
+let questions = [
+"Java is?","JVM stands for?","Java developed by?","Java is?","Java file extension?",
+"Class is?","Object is?","Constructor is?","Inheritance means?","Polymorphism means?",
+"Exception is?","try block used for?","catch block?","finally block?","throw keyword?",
+"Thread is?","Multithreading?","Thread method?","Runnable method?","Thread life cycle?",
+"Adapter class?","Collections package?","List example?","Set example?","Map example?"
+];
+
+let options = [
+["Language","OS","Hardware","None"],
+["Java Virtual Machine","Variable Method","Volume Machine","None"],
+["Microsoft","Sun Microsystems","Google","Apple"],
+["Platform dependent","Platform independent","None","OS"],
+[".java",".txt",".html",".js"],
+
+["Object","Blueprint","Method","None"],
+["Instance","Class","Method","None"],
+["Method","Special method","Class","None"],
+["Copy","Reuse","Delete","None"],
+["One form","Many forms","None","Copy"],
+
+["Error","Event","Class","None"],
+["Error handling","Loop","Class","None"],
+["Handle error","Loop","Class","None"],
+["Always execute","Never","Sometimes","None"],
+["Create exception","Delete","Loop","None"],
+
+["Process","Small process","Class","None"],
+["One thread","Multiple threads","None","Class"],
+["start()","print()","read()","none()"],
+["run()","start()","main()","none()"],
+["New","Runnable","Running","All"],
+
+["Abstract class","Interface","None","Class"],
+["java.util","java.io","java.lang","java.awt"],
+["ArrayList","HashSet","Map","None"],
+["HashSet","ArrayList","Vector","None"],
+["HashMap","ArrayList","HashSet","None"]
+];
+
+let answers = [
+"a","a","b","b","a","b","a","b","b","b",
+"a","a","a","a","a","b","b","a","a","d",
+"a","a","a","a","a"
+];
+
+window.onload = function(){
+
+let area = document.getElementById("questionsArea");
+
+for(let i=0;i<questions.length;i++){
+
+if(i==0) area.innerHTML += "<h3 class='unit'>UNIT 1</h3>";
+if(i==5) area.innerHTML += "<h3 class='unit'>UNIT 2</h3>";
+if(i==10) area.innerHTML += "<h3 class='unit'>UNIT 3</h3>";
+if(i==15) area.innerHTML += "<h3 class='unit'>UNIT 4</h3>";
+if(i==20) area.innerHTML += "<h3 class='unit'>UNIT 5</h3>";
+
+area.innerHTML += `<div class="question">
+<p>${i+1}. ${questions[i]}</p>`;
+
+for(let j=0;j<4;j++){
+let opt = String.fromCharCode(97+j);
+
+area.innerHTML += `
+<label>
+<input type="radio" name="q${i+1}" value="${opt}">
+${options[i][j]}
+</label>`;
+}
+
+area.innerHTML += `</div>`;
+}
+
+};
+
+function startQuiz(){
+let name=document.getElementById("name").value;
+let reg=document.getElementById("reg").value;
+
+if(name==""||reg==""){ alert("Enter details"); return; }
+
+localStorage.setItem("name",name);
+localStorage.setItem("reg",reg);
+
+document.getElementById("loginPage").style.display="none";
+document.getElementById("quizPage").style.display="block";
+}
+
+function submitQuiz(){
+let score=0;
+
+for(let i=1;i<=25;i++){
+let sel=document.querySelector('input[name="q'+i+'"]:checked');
+
+if(sel && sel.value===answers[i-1]){
+score++;
+}
+}
+
+/* ✅ GOOGLE SHEET SAVE */
+fetch("https://script.google.com/macros/s/AKfycbxa_Q7JpqnlsahpknQ5EP0CMc_mjN7hlDh52WOOSntoXWepJuaqutwyn0I3w-30G8P-Wg/exec", {
+method: "POST",
+body: JSON.stringify({
+name: localStorage.getItem("name"),
+reg: localStorage.getItem("reg"),
+score: score
+})
+})
+.then(res => res.text())
+.then(data => console.log("Saved:", data))
+.catch(err => console.log("Error:", err));
+
+/* RESULT PAGE */
+document.getElementById("quizPage").style.display="none";
+document.getElementById("resultPage").style.display="block";
+
+document.getElementById("userInfo").innerHTML =
+"Name: "+localStorage.getItem("name")+"<br>Reg No: "+localStorage.getItem("reg");
+
+document.getElementById("score").innerHTML="Score: "+score+" / 25";
+}
+
+</script>
+
+</body>
+</html>
